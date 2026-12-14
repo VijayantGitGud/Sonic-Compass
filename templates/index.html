@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Sonic Compass — Explore{% endblock %}
+
+{% block content %}
+<section class="compass-home">
+    <header class="compass-heading">
+        <p class="eyebrow">YOUR MUSIC, YOUR MAP</p>
+        <h1>Find your way <em>through sound.</em></h1>
+        <p>Choose a direction. Discover a different world of music.</p>
+    </header>
+
+    <a class="home-profile-feature" href="{{ url_for('analytics') }}" aria-label="Open your Sonic Compass Listening Profile dashboard">
+        <span class="profile-feature-icon" aria-hidden="true">✳</span>
+        <span class="profile-feature-copy">
+            <span class="profile-feature-kicker">YOUR LISTENING PROFILE</span>
+            <strong>{% if total_explored %}Discover what kind of listener you are.{% else %}Your musical identity starts here.{% endif %}</strong>
+            <span class="profile-feature-description">Explore your listening patterns, discover your dominant direction, and trace your musical journey.</span>
+        </span>
+        <span class="profile-feature-stats">
+            <span><strong>{{ total_explored }}</strong><small>ALBUMS EXPLORED</small></span>
+            <span><strong>{{ home_completion }}%</strong><small>CATALOGUE COMPLETE</small></span>
+            {% if leading_direction_label %}
+                <span><strong>{{ leading_direction[1] }}</strong><small>{{ leading_direction_label|upper }} LEADS</small></span>
+            {% else %}
+                <span><strong>—</strong><small>YOUR DIRECTION</small></span>
+            {% endif %}
+        </span>
+        <span class="profile-feature-action">OPEN DASHBOARD <b>↗</b></span>
+    </a>
+
+    <div class="compass-stage">
+        <div class="radial-compass" aria-label="Choose a musical direction">
+            <div class="compass-orbit orbit-outer"></div>
+            <div class="compass-orbit orbit-inner"></div>
+
+            <svg class="compass-spokes" viewBox="0 0 100 100" aria-hidden="true">
+                <line x1="50" y1="50" x2="50" y2="7" />
+                <line x1="50" y1="50" x2="80" y2="20" />
+                <line x1="50" y1="50" x2="93" y2="50" />
+                <line x1="50" y1="50" x2="80" y2="80" />
+                <line x1="50" y1="50" x2="50" y2="93" />
+                <line x1="50" y1="50" x2="20" y2="80" />
+                <line x1="50" y1="50" x2="7" y2="50" />
+                <line x1="50" y1="50" x2="20" y2="20" />
+                <circle cx="50" cy="50" r="2.1" />
+            </svg>
+
+            {% for item in compass %}
+                <div class="radial-direction radial-{{ item.code|lower }}">
+                    {% if item.genre %}
+                        <a class="radial-card"
+                           href="{{ url_for('genre_page', slug=item.genre.slug) }}"
+                           aria-label="Explore {{ item.genre.name }}">
+                            <span class="radial-card-top">
+                                <span class="direction-code">{{ item.code }}</span>
+                                <span class="radial-arrow">↗</span>
+                            </span>
+                            <span class="direction-name">{{ item.genre.name }}</span>
+                            <span class="direction-progress">
+                                {{ item.progress.explored }} / {{ item.progress.total }} explored
+                            </span>
+                            <span class="radial-progress-track">
+                                <span style="width: {{ item.progress.percentage }}%"></span>
+                            </span>
+                        </a>
+                    {% else %}
+                        <div class="radial-card radial-card-empty" title="Add another genre in app.py">
+                            <span class="radial-card-top">
+                                <span class="direction-code">{{ item.code }}</span>
+                                <span class="radial-arrow">＋</span>
+                            </span>
+                            <span class="direction-name">Uncharted</span>
+                            <span class="direction-progress">Coming soon</span>
+                            <span class="radial-progress-track"><span style="width: 0%"></span></span>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div class="radial-center">
+                <span class="center-kicker">THE PERSONAL MUSIC ATLAS</span>
+                <span class="center-symbol">✳</span>
+                <span class="center-title">SONIC</span>
+                <span class="center-title">COMPASS</span>
+                <span class="center-bottom">EST. YOUR TASTE</span>
+            </div>
+
+            <span class="compass-cardinal cardinal-n">N</span>
+            <span class="compass-cardinal cardinal-e">E</span>
+            <span class="compass-cardinal cardinal-s">S</span>
+            <span class="compass-cardinal cardinal-w">W</span>
+        </div>
+    </div>
+
+    <footer class="compass-instruction">
+        <span><i class="instruction-dot"></i> {{ genres|length }} MUSICAL TERRITORIES</span>
+        <span>SELECT A DIRECTION TO BEGIN EXPLORING</span>
+        <span>YOUR COLLECTION · YOUR PACE</span>
+    </footer>
+</section>
+{% endblock %}

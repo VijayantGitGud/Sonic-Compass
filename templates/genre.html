@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ genre.name }} — Sonic Compass{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('home') }}">← Back to compass</a>
+<section class="genre-hero">
+  <p class="eyebrow">{{ genre.direction }} · {{ genre.name }}</p>
+  <h1>Follow the<br><em>sound.</em></h1>
+  <p class="hero-copy">Move through this collection in order. Explore an album to reveal the next one.</p>
+  <div class="progress-block">
+    <div class="progress-label"><span>YOUR PROGRESS</span><strong>{{ progress.explored }} / {{ progress.total }}</strong></div>
+    <div class="progress-track"><span style="width: {{ progress.percentage }}%"></span></div>
+  </div>
+</section>
+
+<section class="album-section">
+  <div class="section-heading"><div><p class="eyebrow">THE SEQUENCE</p><h2>Albums in this direction</h2></div><span class="muted">IN CURATED ORDER</span></div>
+  <div class="album-grid">
+    {% for card in cards %}
+      {% set album = card.album %}
+      <article class="album-card {% if not card.unlocked %}locked{% elif album.explored %}explored{% else %}available{% endif %}">
+        {% if card.unlocked %}
+          <a class="cover-link" href="{{ url_for('album_page', album_id=album.id) }}">
+            <div class="cover-wrap">
+              <img class="album-cover" data-cover-id="{{ album.id }}" alt="Cover art for {{ album.title }}" loading="lazy">
+              {% if album.explored %}<span class="cover-stamp">✓ EXPLORED</span>{% else %}<span class="cover-stamp available-stamp">UNLOCKED</span>{% endif %}
+            </div>
+          </a>
+        {% else %}
+          <div class="cover-wrap locked-cover">
+            <img class="album-cover" data-cover-id="{{ album.id }}" alt="Locked cover art for {{ album.title }}" loading="lazy">
+            <span class="lock-overlay">⌑</span>
+            <span class="cover-stamp">LOCKED · #{{ album.position }}</span>
+          </div>
+        {% endif %}
+        <div class="album-meta">
+          <span class="album-number">NO. {{ "%02d"|format(album.position) }}</span>
+          <h3>{{ album.title }}</h3>
+          <p>{{ album.artist }}</p>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

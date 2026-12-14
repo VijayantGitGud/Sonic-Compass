@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ album.title }} — Sonic Compass{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('genre_page', slug=album.genre.slug) }}">← Back to {{ album.genre.name }}</a>
+<section class="album-detail">
+  <div class="detail-cover">
+    <img class="album-cover" data-cover-id="{{ album.id }}" alt="Cover art for {{ album.title }}">
+  </div>
+  <div class="detail-copy">
+    <p class="eyebrow">{{ album.genre.direction }} · {{ album.genre.name }} · ALBUM {{ album.position }}</p>
+    <h1>{{ album.title }}</h1>
+    <p class="detail-artist">{{ album.artist }}</p>
+    <p class="detail-description">Take your time with this one. When you've explored it, mark it below to unlock the next stop on this musical path.</p>
+    {% if already_explored %}
+      <div class="status-pill">✓ YOU'VE EXPLORED THIS ALBUM</div>
+    {% else %}
+      <form method="POST" action="{{ url_for('mark_explored', album_id=album.id) }}">
+        <button class="primary-button" type="submit">Mark as explored <span>→</span></button>
+      </form>
+    {% endif %}
+    {% if next_album %}
+      <p class="next-hint">NEXT IN THIS DIRECTION <strong>{{ next_album.title }}</strong></p>
+    {% else %}
+      <p class="next-hint">YOU'VE REACHED THE END OF THIS PATH. NICE WORK.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

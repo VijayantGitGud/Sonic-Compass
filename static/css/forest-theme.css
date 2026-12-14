@@ -1,0 +1,235 @@
+/* ============================================================
+   SONIC COMPASS — FOREST THEME
+   A flat illustrated forest background with dark glass surfaces
+   so text, album cards and charts remain easy to read.
+   ============================================================ */
+
+:root {
+    --bg: #0b241a;
+    --panel: #173526;
+    --text: #f1f1e4;
+    --muted: #bdcbb9;
+    --line: rgba(205, 224, 194, .22);
+    --accent: #c9e2a2;
+    --orange: #d9ad7e;
+}
+
+html {
+    min-height: 100%;
+    background: var(--bg);
+}
+
+body {
+    min-height: 100vh;
+    position: relative;
+    isolation: isolate;
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* Fixed background: stays still while each page scrolls. */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+        linear-gradient(
+            180deg,
+            rgba(7, 27, 19, .48) 0%,
+            rgba(7, 29, 20, .58) 54%,
+            rgba(5, 23, 16, .72) 100%
+        ),
+        url("../images/forest-background.webp");
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+.topbar {
+    background: rgba(7, 28, 20, .76);
+    border-bottom-color: rgba(211, 229, 198, .2);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+}
+
+.brand-mark,
+.direction-code,
+.profile-feature-icon,
+.profile-feature-kicker {
+    color: var(--accent);
+}
+
+.top-navigation a {
+    color: #e3eadc;
+}
+
+.compass-heading > p:last-child,
+.compass-instruction,
+.top-note {
+    color: #d0d8c9;
+}
+
+.orbit-outer {
+    border-color: rgba(201, 226, 162, .28);
+    box-shadow: 0 0 70px rgba(201, 226, 162, .06);
+}
+
+.orbit-inner {
+    border-color: rgba(201, 226, 162, .2);
+}
+
+.compass-spokes line {
+    stroke: rgba(201, 226, 162, .32);
+}
+
+.radial-card {
+    border-color: rgba(190, 218, 177, .34);
+    background: linear-gradient(
+        145deg,
+        rgba(25, 62, 43, .96),
+        rgba(8, 34, 24, .96)
+    );
+    box-shadow: 0 10px 35px rgba(0, 15, 9, .3);
+}
+
+.radial-card::before {
+    background: radial-gradient(circle at 85% 8%, rgba(201, 226, 162, .18), transparent 60%);
+}
+
+a.radial-card:hover {
+    border-color: var(--accent);
+    background: linear-gradient(145deg, #315b3f, #163b2a);
+    box-shadow: 0 15px 45px rgba(0, 12, 7, .45), 0 0 24px rgba(201, 226, 162, .1);
+}
+
+.radial-card-empty {
+    background: rgba(10, 37, 26, .74);
+    border-color: rgba(190, 218, 177, .23);
+}
+
+.radial-center {
+    background: radial-gradient(circle, rgba(43, 78, 48, .98) 0%, rgba(8, 32, 23, .99) 74%);
+    border-color: var(--accent);
+    box-shadow: 0 0 45px rgba(201, 226, 162, .16), inset 0 0 28px rgba(201, 226, 162, .08);
+}
+
+.compass-cardinal {
+    color: #e5c093;
+}
+
+.home-profile-feature {
+    border-color: rgba(201, 226, 162, .48);
+    background: linear-gradient(
+        105deg,
+        rgba(88, 119, 70, .34),
+        rgba(15, 48, 33, .93) 42%,
+        rgba(8, 34, 24, .95)
+    );
+    box-shadow: 0 12px 36px rgba(0, 12, 7, .26), inset 0 1px rgba(255, 255, 255, .05);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+.home-profile-feature:hover {
+    border-color: var(--accent);
+    box-shadow: 0 16px 42px rgba(0, 12, 7, .34), 0 0 28px rgba(201, 226, 162, .1);
+}
+
+.profile-feature-icon {
+    border-color: rgba(201, 226, 162, .6);
+    background: rgba(201, 226, 162, .1);
+}
+
+.profile-feature-action {
+    color: var(--accent);
+}
+
+.dashboard-stat,
+.dashboard-panel,
+.identity-panel {
+    border-color: rgba(205, 224, 194, .22);
+    background: rgba(8, 35, 24, .76);
+    box-shadow: 0 12px 32px rgba(0, 12, 7, .16);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+.dashboard-stat span,
+.dashboard-panel .panel-subtitle,
+.identity-panel p,
+.identity-score span,
+.direction-table th,
+.timeline-date,
+.timeline-item span,
+.timeline-note {
+    color: #c5d2bf;
+}
+
+.direction-table th,
+.direction-table td,
+.timeline-item {
+    border-color: rgba(205, 224, 194, .17);
+}
+
+.direction-code-chip {
+    border-color: rgba(201, 226, 162, .38);
+    color: var(--accent);
+}
+
+.empty-timeline {
+    border-color: rgba(205, 224, 194, .28);
+    color: #d0dbc9;
+}
+
+.dashboard-cta,
+.dashboard-nav a:hover {
+    color: var(--accent);
+}
+
+.cover-wrap {
+    background: #173b2a;
+}
+
+.cover-placeholder {
+    background: linear-gradient(135deg, #1b432f, #64825a);
+}
+
+.cover-stamp {
+    background: rgba(5, 25, 17, .88);
+}
+
+.progress-track,
+.radial-progress-track {
+    background: rgba(202, 222, 190, .22);
+}
+
+.primary-button {
+    background: var(--accent);
+    color: #102719;
+}
+
+.primary-button:hover {
+    background: #d8edb9;
+}
+
+.status-pill {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.footer {
+    background: rgba(5, 24, 17, .38);
+    border-top-color: rgba(205, 224, 194, .18);
+    color: #c4d0bd;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+@media (max-width: 560px) {
+    body::before {
+        background-position: center center;
+        background-attachment: scroll;
+    }
+}

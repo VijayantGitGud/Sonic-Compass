@@ -1,0 +1,625 @@
+:root {
+    --bg: #11110f;
+    --panel: #1b1b18;
+    --text: #f1eee6;
+    --muted: #96948b;
+    --line: #34342e;
+    --accent: #d6f36a;
+    --orange: #e5a16a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Manrope", sans-serif;
+}
+
+a { color: inherit; text-decoration: none; }
+
+.topbar {
+    height: 76px;
+    padding: 0 6vw;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    z-index: 10;
+    background: var(--bg);
+}
+
+.brand { font-size: 13px; font-weight: 800; letter-spacing: .16em; }
+.brand-mark { color: var(--accent); font-size: 22px; margin-right: 9px; }
+.top-note, .eyebrow, .muted, .direction-code, .direction-progress,
+.album-number, .progress-label, .next-hint, .center-kicker,
+.center-bottom, .compass-cardinal, .compass-instruction {
+    font-family: "DM Mono", monospace;
+    letter-spacing: .1em;
+}
+.top-note, .muted { color: var(--muted); font-size: 10px; }
+.page-shell { width: min(1120px, 88vw); margin: 0 auto; min-height: calc(100vh - 140px); }
+.eyebrow { color: var(--accent); font-size: 10px; margin: 0 0 18px; text-transform: uppercase; }
+h1 { font-size: clamp(48px, 8vw, 92px); line-height: .98; letter-spacing: -.075em; margin: 0; font-weight: 700; }
+h1 em { color: var(--orange); font-style: normal; }
+.hero-copy { color: var(--muted); line-height: 1.8; max-width: 480px; margin-top: 24px; font-size: 14px; }
+
+/* =====================================================
+   HOME PAGE — RADIAL SONIC COMPASS
+   ===================================================== */
+body:has(.compass-home) .page-shell {
+    width: 100%;
+    max-width: none;
+    min-height: calc(100svh - 76px);
+    margin: 0;
+    padding: 0 clamp(18px, 3vw, 48px);
+}
+
+.compass-home {
+    min-height: calc(100svh - 76px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(18px, 2.5vh, 30px) 0 18px;
+    overflow: hidden;
+}
+
+.compass-heading { text-align: center; flex: 0 0 auto; }
+.compass-heading .eyebrow { margin-bottom: 9px; }
+.compass-heading h1 {
+    font-size: clamp(30px, 4vw, 52px);
+    letter-spacing: -.065em;
+}
+.compass-heading > p:last-child {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 10px 0 0;
+}
+
+.compass-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 0;
+}
+
+.radial-compass {
+    --compass-size: min(88vw, 76svh, 940px);
+    width: var(--compass-size);
+    height: var(--compass-size);
+    max-width: 100%;
+    position: relative;
+    flex: 0 0 auto;
+    isolation: isolate;
+}
+
+.compass-orbit {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+.orbit-outer {
+    inset: 3.5%;
+    border: 1px solid rgba(214, 243, 106, .22);
+    box-shadow: 0 0 70px rgba(214, 243, 106, .035);
+}
+.orbit-inner {
+    inset: 19%;
+    border: 1px dashed rgba(214, 243, 106, .13);
+}
+
+.compass-spokes {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: visible;
+}
+.compass-spokes line {
+    stroke: rgba(214, 243, 106, .23);
+    stroke-width: .22;
+    stroke-dasharray: 1.1 1.1;
+}
+.compass-spokes circle {
+    fill: var(--accent);
+    opacity: .8;
+}
+
+.radial-direction {
+    position: absolute;
+    width: 25%;
+    height: 18%;
+    z-index: 2;
+}
+.radial-n  { left: 50%; top: 7%; transform: translate(-50%, -12%); }
+.radial-ne { left: 78%; top: 21%; transform: translate(-50%, -50%); }
+.radial-e  { left: 93%; top: 50%; transform: translate(-90%, -50%); }
+.radial-se { left: 78%; top: 79%; transform: translate(-50%, -50%); }
+.radial-s  { left: 50%; top: 93%; transform: translate(-50%, -88%); }
+.radial-sw { left: 22%; top: 79%; transform: translate(-50%, -50%); }
+.radial-w  { left: 7%; top: 50%; transform: translate(-10%, -50%); }
+.radial-nw { left: 22%; top: 21%; transform: translate(-50%, -50%); }
+
+.radial-card {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: clamp(10px, 1.3vw, 18px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 5px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #414137;
+    border-radius: 5px;
+    background: linear-gradient(145deg, rgba(34, 34, 28, .97), rgba(21, 21, 18, .97));
+    box-shadow: 0 10px 35px rgba(0, 0, 0, .25);
+    transition: transform .25s ease, border-color .25s ease,
+                background .25s ease, box-shadow .25s ease;
+}
+.radial-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 85% 8%, rgba(214, 243, 106, .13), transparent 60%);
+    opacity: 0;
+    transition: opacity .25s ease;
+    pointer-events: none;
+}
+a.radial-card:hover {
+    transform: translateY(-5px) scale(1.035);
+    border-color: var(--accent);
+    background: #25271e;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, .38), 0 0 24px rgba(214, 243, 106, .08);
+}
+a.radial-card:hover::before { opacity: 1; }
+.radial-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+}
+.direction-code { color: var(--accent); font-size: clamp(10px, 1.1vw, 14px); }
+.radial-arrow { color: var(--orange); font-size: 19px; opacity: 0; transition: opacity .2s ease; }
+a.radial-card:hover .radial-arrow { opacity: 1; }
+.direction-name {
+    color: var(--text);
+    font-size: clamp(10px, 1.25vw, 16px);
+    line-height: 1.3;
+    font-weight: 800;
+    position: relative;
+    z-index: 1;
+}
+.direction-progress {
+    color: var(--muted);
+    font-size: clamp(7px, .75vw, 10px);
+    letter-spacing: .02em;
+    position: relative;
+    z-index: 1;
+}
+.radial-progress-track {
+    height: 2px;
+    width: 100%;
+    display: block;
+    background: #414137;
+    position: relative;
+    z-index: 1;
+}
+.radial-progress-track > span {
+    height: 100%;
+    display: block;
+    background: var(--accent);
+}
+.radial-card-empty {
+    opacity: .35;
+    border-style: dashed;
+    background: rgba(21, 21, 18, .75);
+}
+
+.radial-center {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 24%;
+    aspect-ratio: 1;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    background: radial-gradient(circle, #292d1c 0%, #171a12 72%);
+    color: var(--accent);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 3;
+    box-shadow: 0 0 45px rgba(214, 243, 106, .13), inset 0 0 28px rgba(214, 243, 106, .06);
+    text-align: center;
+}
+.center-kicker, .center-bottom {
+    color: var(--muted);
+    font-size: clamp(5px, .55vw, 8px);
+    letter-spacing: .12em;
+}
+.center-symbol { font-size: clamp(25px, 3.5vw, 46px); line-height: 1; margin: 5px 0; }
+.center-title { font-size: clamp(9px, 1.1vw, 14px); font-weight: 800; letter-spacing: .18em; line-height: 1.3; }
+.center-bottom { margin-top: 8px; }
+
+.compass-cardinal {
+    position: absolute;
+    color: var(--orange);
+    font-size: 10px;
+    z-index: 1;
+    opacity: .85;
+}
+.cardinal-n { left: 50%; top: 0; transform: translateX(-50%); }
+.cardinal-e { right: 0; top: 50%; transform: translateY(-50%); }
+.cardinal-s { left: 50%; bottom: 0; transform: translateX(-50%); }
+.cardinal-w { left: 0; top: 50%; transform: translateY(-50%); }
+
+.compass-instruction {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 9px;
+    padding: 10px 2px 2px;
+    text-align: center;
+}
+.instruction-dot {
+    width: 7px;
+    height: 7px;
+    display: inline-block;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-right: 7px;
+}
+
+/* =====================================================
+   GENRE PAGE
+   ===================================================== */
+.back-link { display: inline-block; margin: 35px 0 15px; color: var(--muted); font-size: 12px; }
+.back-link:hover { color: var(--accent); }
+.genre-hero { padding: 40px 0 50px; max-width: 680px; }
+.genre-hero h1 { font-size: clamp(52px, 8vw, 82px); }
+.progress-block { margin-top: 35px; max-width: 420px; }
+.progress-label { display: flex; justify-content: space-between; color: var(--muted); font-size: 10px; margin-bottom: 10px; }
+.progress-label strong { color: var(--text); font-weight: 400; }
+.progress-track { height: 4px; background: #34342e; }
+.progress-track span { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.album-section { padding: 30px 0 100px; }
+.section-heading { display: flex; justify-content: space-between; align-items: end; margin-bottom: 25px; }
+.section-heading .eyebrow { margin-bottom: 10px; }
+.section-heading h2 { font-size: clamp(28px, 4vw, 42px); letter-spacing: -.06em; margin: 0; }
+.album-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 35px 22px; }
+.album-card { min-width: 0; }
+.cover-wrap { aspect-ratio: 1; background: #24241f; position: relative; overflow: hidden; border-radius: 3px; }
+.album-cover { width: 100%; height: 100%; object-fit: cover; display: block; background: linear-gradient(135deg, #282820, #414132); transition: transform .3s, filter .3s; }
+.cover-placeholder { background: linear-gradient(135deg, #25251f, #4a493c); }
+.locked-cover .album-cover { filter: grayscale(1) brightness(.42); }
+.lock-overlay { position: absolute; inset: 0; display: grid; place-items: center; font-size: 38px; color: #ddd; }
+.cover-stamp { position: absolute; bottom: 10px; left: 10px; background: rgba(15,15,13,.83); color: var(--accent); padding: 6px 8px; font: 9px "DM Mono"; letter-spacing: .08em; }
+.available-stamp { color: var(--orange); }
+.album-meta { padding-top: 12px; }
+.album-number { color: var(--muted); font-size: 9px; }
+.album-meta h3 { font-size: 14px; margin: 7px 0 4px; line-height: 1.4; }
+.album-meta p { color: var(--muted); font-size: 12px; margin: 0; }
+.locked .album-meta { opacity: .48; }
+.cover-link { display: block; }
+.cover-link:hover .album-cover { transform: scale(1.035); }
+
+/* =====================================================
+   ALBUM DETAIL PAGE
+   ===================================================== */
+.album-detail { display: grid; grid-template-columns: minmax(250px, 420px) 1fr; gap: 9%; align-items: center; padding: 65px 0 110px; }
+.detail-cover { aspect-ratio: 1; background: var(--panel); }
+.detail-copy h1 { font-size: clamp(42px, 6vw, 72px); overflow-wrap: anywhere; }
+.detail-artist { color: var(--orange); font-size: 20px; margin: 18px 0 30px; }
+.detail-description { color: var(--muted); line-height: 1.8; max-width: 440px; font-size: 14px; }
+.primary-button { display: inline-flex; justify-content: space-between; align-items: center; gap: 35px; background: var(--accent); color: #171810; border: 0; padding: 16px 20px; margin-top: 20px; font: 700 12px "Manrope"; cursor: pointer; }
+.primary-button:hover { background: #e6ff87; }
+.status-pill { display: inline-block; color: var(--accent); border: 1px solid var(--accent); padding: 12px 15px; font: 10px "DM Mono"; margin-top: 20px; }
+.next-hint { color: var(--muted); font-size: 9px; margin-top: 45px; line-height: 2; }
+.next-hint strong { display: block; color: var(--text); font: 600 13px "Manrope"; letter-spacing: 0; }
+.message-page { padding: 100px 0; max-width: 650px; }
+.message-page h1 { font-size: 55px; }
+.message-page p { color: var(--muted); line-height: 1.7; }
+.button-link { margin-top: 25px; }
+.flash-list { padding-top: 18px; }
+.flash { border: 1px solid var(--accent); color: var(--accent); padding: 12px 15px; font-size: 12px; }
+.footer { border-top: 1px solid var(--line); padding: 25px 6vw; color: var(--muted); font: 9px "DM Mono"; letter-spacing: .12em; text-align: center; }
+
+/* =====================================================
+   RESPONSIVE LAYOUT
+   ===================================================== */
+@media (max-width: 800px) {
+    .radial-compass { --compass-size: min(94vw, 72svh, 760px); }
+    .radial-direction { width: 27%; height: 19%; }
+    .radial-ne { left: 77%; top: 22%; }
+    .radial-se { left: 77%; top: 78%; }
+    .radial-sw { left: 23%; top: 78%; }
+    .radial-nw { left: 23%; top: 22%; }
+    .album-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .album-detail { grid-template-columns: 1fr; gap: 35px; }
+    .detail-cover { width: min(100%, 420px); }
+}
+
+@media (max-width: 560px) {
+    .topbar { height: 64px; padding: 0 5vw; }
+    .top-note { display: none; }
+    body:has(.compass-home) .page-shell { min-height: calc(100svh - 64px); padding: 0 8px; }
+    .compass-home { min-height: calc(100svh - 64px); padding: 22px 0 12px; }
+    .compass-heading h1 { font-size: clamp(27px, 7vw, 36px); }
+    .compass-heading > p:last-child { font-size: 10px; }
+    .radial-compass { --compass-size: min(98vw, 67svh); }
+    .radial-direction { width: 29%; height: 20%; }
+    .radial-n { top: 8%; }
+    .radial-ne { left: 76%; top: 23%; }
+    .radial-e { left: 94%; }
+    .radial-se { left: 76%; top: 77%; }
+    .radial-s { top: 92%; }
+    .radial-sw { left: 24%; top: 77%; }
+    .radial-w { left: 6%; }
+    .radial-nw { left: 24%; top: 23%; }
+    .radial-card { padding: 7px; gap: 3px; }
+    .direction-name { font-size: clamp(8px, 2.2vw, 11px); }
+    .direction-code { font-size: 9px; }
+    .direction-progress { font-size: 6px; }
+    .radial-arrow { font-size: 13px; }
+    .radial-center { width: 25%; }
+    .center-kicker, .center-bottom { font-size: 4px; }
+    .center-symbol { font-size: 23px; margin: 3px 0; }
+    .center-title { font-size: 8px; }
+    .compass-instruction { font-size: 6px; gap: 5px; letter-spacing: .04em; }
+    .cardinal-n, .cardinal-e, .cardinal-s, .cardinal-w { font-size: 8px; }
+    .page-shell { width: 90vw; }
+    .album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
+    .genre-row { grid-template-columns: 42px 1fr 65px 18px; padding: 18px 4px; }
+    .genre-row-name { font-size: 12px; }
+    .genre-row-progress { font-size: 9px; }
+}
+
+@media (max-height: 650px) and (min-width: 561px) {
+    .compass-home { padding-top: 8px; }
+    .compass-heading h1 { font-size: 30px; }
+    .compass-heading > p:last-child { margin-top: 5px; }
+    .radial-compass { --compass-size: min(75vw, 68svh, 720px); }
+    .compass-instruction { padding-top: 3px; }
+}
+
+
+/* =====================================================
+   RADIAL COMPASS — LARGER GENRE CARDS / NO CLIPPED LABELS
+   Paste-safe overrides for the radial landing page.
+   ===================================================== */
+.radial-compass {
+    --compass-size: min(94vw, 82svh, 1080px);
+}
+
+.radial-direction {
+    width: 30%;
+    height: 24%;
+    z-index: 4;
+}
+
+/* Positions use card centres. The diagonal cards sit between the
+   cardinal cards without overlapping their longer genre labels. */
+.radial-n  { left: 50%; top: 12%; transform: translate(-50%, -50%); }
+.radial-ne { left: 80%; top: 20%; transform: translate(-50%, -50%); }
+.radial-e  { left: 85%; top: 50%; transform: translate(-50%, -50%); }
+.radial-se { left: 80%; top: 80%; transform: translate(-50%, -50%); }
+.radial-s  { left: 50%; top: 88%; transform: translate(-50%, -50%); }
+.radial-sw { left: 20%; top: 80%; transform: translate(-50%, -50%); }
+.radial-w  { left: 15%; top: 50%; transform: translate(-50%, -50%); }
+.radial-nw { left: 20%; top: 20%; transform: translate(-50%, -50%); }
+
+.radial-card {
+    padding: clamp(12px, 1.55vw, 22px);
+    gap: 8px;
+    overflow: visible;
+}
+
+.direction-name {
+    font-size: clamp(11px, 1.35vw, 18px);
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    display: block;
+}
+
+.direction-progress {
+    font-size: clamp(8px, .8vw, 11px);
+    white-space: nowrap;
+}
+
+.radial-card-top,
+.direction-name,
+.direction-progress,
+.radial-progress-track {
+    flex-shrink: 0;
+}
+
+.radial-center {
+    width: 21%;
+}
+
+@media (max-width: 800px) {
+    .radial-compass {
+        --compass-size: min(96vw, 78svh, 850px);
+    }
+    .radial-direction {
+        width: 30%;
+        height: 24%;
+    }
+    .direction-name {
+        font-size: clamp(10px, 2vw, 15px);
+    }
+}
+
+@media (max-width: 560px) {
+    .radial-compass {
+        --compass-size: min(98vw, 70svh);
+    }
+    .radial-direction {
+        width: 30%;
+        height: 24%;
+    }
+    .radial-card {
+        padding: 7px;
+        gap: 4px;
+    }
+    .direction-name {
+        font-size: clamp(8px, 2.35vw, 12px);
+        line-height: 1.25;
+    }
+    .direction-progress {
+        font-size: 6px;
+    }
+    .radial-center {
+        width: 20%;
+    }
+}
+
+@media (max-height: 650px) and (min-width: 561px) {
+    .radial-compass {
+        --compass-size: min(88vw, 76svh, 900px);
+    }
+    .radial-direction {
+        height: 27%;
+    }
+}
+
+/* ============================================================
+   LISTENING PROFILE DASHBOARD
+   ============================================================ */
+.dashboard-page { padding: 34px 0 70px; }
+.dashboard-hero { max-width: 760px; margin: 28px auto 34px; text-align: center; }
+.dashboard-hero h1 { margin: 10px 0 12px; font-size: clamp(2.5rem, 6vw, 4.8rem); line-height: 1.02; letter-spacing: -.06em; }
+.dashboard-hero h1 em { font-family: Georgia, serif; font-weight: 400; }
+.dashboard-hero p:not(.eyebrow) { color: var(--muted, #9b9b9b); line-height: 1.7; }
+.dashboard-nav { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom: 24px; }
+.dashboard-nav a { color: inherit; text-decoration:none; }
+.dashboard-nav a:hover { opacity:.7; }
+.dashboard-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin: 28px 0; }
+.dashboard-stat, .dashboard-panel, .identity-panel { border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.035); border-radius:18px; }
+.dashboard-stat { padding:20px; }
+.dashboard-stat span { display:block; color:var(--muted,#999); font: .7rem 'DM Mono',monospace; letter-spacing:.09em; text-transform:uppercase; }
+.dashboard-stat strong { display:block; margin-top:12px; font-size:clamp(1.7rem,3vw,2.5rem); letter-spacing:-.05em; }
+.identity-panel { padding:26px 28px; margin: 20px 0 28px; display:flex; justify-content:space-between; align-items:center; gap:24px; }
+.identity-panel h2 { margin:8px 0; font-size:clamp(1.6rem,3vw,2.5rem); letter-spacing:-.04em; }
+.identity-panel p { color:var(--muted,#999); line-height:1.6; margin:0; max-width:680px; }
+.identity-score { text-align:right; min-width:120px; }
+.identity-score strong { display:block; font-size:2.4rem; }
+.identity-score span { font: .68rem 'DM Mono',monospace; color:var(--muted,#999); }
+.dashboard-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:16px; }
+.dashboard-panel { padding:22px; min-width:0; }
+.dashboard-panel h3 { margin:0 0 5px; font-size:1.2rem; }
+.dashboard-panel .panel-subtitle { color:var(--muted,#999); font-size:.86rem; line-height:1.5; margin:0 0 18px; }
+.chart-wrap { position:relative; width:100%; min-height:300px; }
+.chart-wrap canvas { max-width:100%; }
+.direction-table { width:100%; border-collapse:collapse; font-size:.88rem; }
+.direction-table th, .direction-table td { padding:11px 7px; text-align:left; border-bottom:1px solid rgba(255,255,255,.09); }
+.direction-table th { color:var(--muted,#999); font: .66rem 'DM Mono',monospace; text-transform:uppercase; letter-spacing:.06em; }
+.direction-table td:not(:first-child), .direction-table th:not(:first-child) { text-align:right; }
+.direction-table tr:last-child td { border-bottom:0; }
+.direction-code-chip { display:inline-flex; min-width:30px; justify-content:center; padding:4px 6px; border:1px solid rgba(255,255,255,.18); border-radius:7px; margin-right:7px; font: .7rem 'DM Mono',monospace; }
+.timeline-panel { margin-top:16px; }
+.timeline-list { list-style:none; margin:18px 0 0; padding:0; }
+.timeline-item { display:grid; grid-template-columns:110px 1fr; gap:16px; padding:14px 0; border-top:1px solid rgba(255,255,255,.09); }
+.timeline-date { color:var(--muted,#999); font: .72rem 'DM Mono',monospace; padding-top:3px; }
+.timeline-item strong { display:block; margin-bottom:4px; }
+.timeline-item span { color:var(--muted,#999); font-size:.86rem; }
+.timeline-note { color:var(--muted,#999); font-size:.82rem; line-height:1.6; margin-top:16px; }
+.empty-timeline { padding:24px; text-align:center; color:var(--muted,#999); border:1px dashed rgba(255,255,255,.2); border-radius:12px; }
+.dashboard-cta { display:inline-flex; margin-top:18px; color:inherit; text-decoration:none; border-bottom:1px solid currentColor; padding-bottom:4px; }
+@media (max-width: 760px) { .dashboard-stats {grid-template-columns:repeat(2,minmax(0,1fr));} .dashboard-grid {grid-template-columns:1fr;} .identity-panel {align-items:flex-start; flex-direction:column;} .identity-score {text-align:left;} }
+@media (max-width: 440px) { .dashboard-stat {padding:15px;} .dashboard-panel {padding:16px;} .timeline-item {grid-template-columns:1fr; gap:5px;} .direction-table {font-size:.78rem;} }
+.top-navigation { display:flex; align-items:center; gap:22px; }
+.top-navigation a { color:inherit; text-decoration:none; font: .68rem 'DM Mono',monospace; letter-spacing:.08em; opacity:.78; }
+.top-navigation a:hover { opacity:1; }
+@media (max-width:520px) { .top-navigation {gap:10px;} .top-navigation a {font-size:.58rem;} .top-note {display:none;} }
+
+
+/* ============================================================
+   LANDING PAGE — PROMINENT LISTENING PROFILE FEATURE
+   ============================================================ */
+.home-profile-feature {
+    width: min(1120px, 94%);
+    margin: 20px auto 4px;
+    padding: 17px 22px;
+    display: grid;
+    grid-template-columns: 54px minmax(220px, 1.25fr) minmax(300px, 1fr) auto;
+    align-items: center;
+    gap: 18px;
+    color: var(--text);
+    text-decoration: none;
+    text-align: left;
+    border: 1px solid rgba(214, 243, 106, .38);
+    border-radius: 7px;
+    background: linear-gradient(105deg, rgba(214,243,106,.105), rgba(34,34,28,.96) 38%, rgba(27,27,24,.98));
+    box-shadow: 0 12px 36px rgba(0,0,0,.18), inset 0 1px rgba(255,255,255,.035);
+    transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.home-profile-feature:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 42px rgba(0,0,0,.28), 0 0 28px rgba(214,243,106,.07);
+}
+.profile-feature-icon {
+    width: 48px; height: 48px; display: grid; place-items: center;
+    border: 1px solid rgba(214,243,106,.55); border-radius: 50%;
+    color: var(--accent); font-size: 27px;
+    background: rgba(214,243,106,.07);
+}
+.profile-feature-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.profile-feature-kicker { color: var(--accent); font: 9px 'DM Mono', monospace; letter-spacing: .14em; }
+.profile-feature-copy strong { font-size: clamp(14px, 1.35vw, 18px); letter-spacing: -.025em; }
+.profile-feature-description { color: var(--muted); font-size: 10px; line-height: 1.5; max-width: 460px; }
+.profile-feature-stats { display: flex; justify-content: space-around; gap: 15px; }
+.profile-feature-stats span { display: flex; flex-direction: column; gap: 4px; min-width: 62px; }
+.profile-feature-stats strong { font-size: 20px; letter-spacing: -.04em; }
+.profile-feature-stats small { color: var(--muted); font: 7px 'DM Mono', monospace; letter-spacing: .07em; white-space: nowrap; }
+.profile-feature-action { color: var(--accent); font: 9px 'DM Mono', monospace; letter-spacing: .08em; white-space: nowrap; }
+.profile-feature-action b { font-size: 17px; margin-left: 5px; font-weight: 400; }
+/* The profile card now shares the first screen with the compass. */
+body:has(.compass-home) .compass-home { overflow: visible; }
+body:has(.compass-home) .radial-compass { --compass-size: min(86vw, 66svh, 900px); }
+@media (max-width: 900px) {
+    .home-profile-feature { grid-template-columns: 44px 1fr auto; gap: 13px; padding: 14px 16px; }
+    .profile-feature-icon { width: 42px; height: 42px; }
+    .profile-feature-stats { grid-column: 2; justify-content: flex-start; gap: 24px; }
+    .profile-feature-action { grid-column: 3; grid-row: 1 / span 2; }
+}
+@media (max-width: 560px) {
+    .home-profile-feature { width: 96%; margin: 15px auto 2px; padding: 12px; grid-template-columns: 34px 1fr; gap: 9px 11px; }
+    .profile-feature-icon { width: 32px; height: 32px; font-size: 19px; }
+    .profile-feature-copy strong { font-size: 13px; }
+    .profile-feature-description { font-size: 9px; }
+    .profile-feature-stats { grid-column: 1 / -1; justify-content: space-between; padding-left: 2px; gap: 8px; }
+    .profile-feature-stats strong { font-size: 17px; }
+    .profile-feature-stats small { font-size: 6px; }
+    .profile-feature-action { grid-column: 1 / -1; grid-row: auto; justify-self: end; font-size: 8px; }
+    body:has(.compass-home) .radial-compass { --compass-size: min(96vw, 56svh); }
+}
+
+/* Eight-direction category labels: keep all compass territories readable. */
+.direction-name {
+    font-size: clamp(10px, 1.2vw, 16px);
+    line-height: 1.28;
+    text-wrap: balance;
+}
+.radial-direction {
+    min-width: 0;
+}
+@media (max-width: 560px) {
+    .direction-name { font-size: clamp(8px, 2.15vw, 11px); }
+}

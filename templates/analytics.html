@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Listening Profile — Sonic Compass{% endblock %}
+{% block content %}
+<section class="dashboard-page">
+  <div class="dashboard-nav">
+    <a href="{{ url_for('home') }}">← Back to compass</a>
+    <span class="eyebrow">YOUR LISTENING DATA</span>
+  </div>
+
+  <header class="dashboard-hero">
+    <p class="eyebrow">THE SHAPE OF YOUR TASTE</p>
+    <h1>Your Listening <em>Profile.</em></h1>
+    <p>A living snapshot of the musical directions you've explored. The more albums you discover, the more your personal map takes shape.</p>
+  </header>
+
+  <section class="dashboard-stats" aria-label="Listening summary">
+    <article class="dashboard-stat"><span>Albums explored</span><strong>{{ total_explored }} <small>/ {{ total_albums }}</small></strong></article>
+    <article class="dashboard-stat"><span>Catalogue completed</span><strong>{{ overall_completion }}%</strong></article>
+    <article class="dashboard-stat"><span>Directions represented</span><strong>{{ direction_data|selectattr('explored', 'gt', 0)|list|length }} <small>/ 8</small></strong></article>
+    <article class="dashboard-stat"><span>Timeline entries</span><strong>{{ timeline|length }}</strong></article>
+  </section>
+
+  <section class="identity-panel">
+    <div>
+      <p class="eyebrow">YOUR CURRENT MUSICAL IDENTITY</p>
+      <h2>{{ identity_title }}</h2>
+      <p>{{ identity_description }}</p>
+    </div>
+    {% if dominant %}
+      <div class="identity-score"><strong>{{ dominant.combined_score }}%</strong><span>COMBINED LEAD SCORE</span></div>
+    {% endif %}
+  </section>
+
+  <section class="dashboard-grid">
+    <article class="dashboard-panel">
+      <h3>Your compass profile</h3>
+      <p class="panel-subtitle">Catalogue completion in each direction. A fuller shape means you've explored more of that direction's collection.</p>
+      <div class="chart-wrap"><canvas id="directionRadar" aria-label="Radar chart of catalogue completion by direction"></canvas></div>
+    </article>
+    <article class="dashboard-panel">
+      <h3>Where your listening goes</h3>
+      <p class="panel-subtitle">Number of explored albums in each direction.</p>
+      <div class="chart-wrap"><canvas id="directionBars" aria-label="Bar chart of explored albums by direction"></canvas></div>
+    </article>
+  </section>
+
+  <section class="dashboard-panel" style="margin-top:16px">
+    <h3>Direction-by-direction breakdown</h3>
+    <p class="panel-subtitle">The combined score averages your share of explored albums and the percentage of that direction's catalogue completed. This gives listening volume and catalogue completion equal weight.</p>
+    <div style="overflow-x:auto">
+      <table class="direction-table">
+        <thead><tr><th>Direction</th><th>Explored</th><th>Completion</th><th>Listening share</th><th>Combined</th></tr></thead>
+        <tbody>
+          {% for item in direction_data %}
+          <tr>
+            <td><span class="direction-code-chip">{{ item.code }}</span>{{ item.label }}</td>
+            <td>{{ item.explored }} / {{ item.total }}</td>
+            <td>{{ item.completion }}%</td>
+            <td>{{ item.count_share }}%</td>
+            <td><strong>{{ item.combined_score }}%</strong></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="dashboard-panel timeline-panel">
+    <h3>Your listening journey</h3>
+    <p class="panel-subtitle">Albums appear here when you mark them as explored. New entries are shown first.</p>
+    {% if timeline %}
+      <ol class="timeline-list">
+        {% for album in timeline %}
+        <li class="timeline-item">
+          <time class="timeline-date" datetime="{{ album.explored_at.isoformat() }}">{{ album.explored_at.strftime('%d %b %Y') }}<br>{{ album.explored_at.strftime('%I:%M %p') }}</time>
+          <div><strong>{{ album.title }}</strong><span>{{ album.artist }} · {{ album.genre.direction }} / {{ album.genre.name }}</span></div>
+        </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <div class="empty-timeline">Your timeline is empty for now. Mark an album as explored and your first entry will appear here.</div>
+    {% endif %}
+    {% if legacy_explored_count > 0 %}
+      <p class="timeline-note">{{ legacy_explored_count }} previously explored album(s) were already marked before timeline tracking was introduced. Their original dates weren't stored, so they are included in your statistics but not assigned invented dates here.</p>
+    {% endif %}
+  </section>
+  <a class="dashboard-cta" href="{{ url_for('home') }}">Continue exploring the compass →</a>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+(() => {
+  const labels = {{ chart_labels|tojson }};
+  const completion = {{ chart_completion|tojson }};
+  const counts = {{ chart_counts|tojson }};
+  const commonOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#c9c5bd', font: { family: 'Manrope' } } } }
+  };
+  const radar = document.getElementById('directionRadar');
+  if (radar && window.Chart) {
+    new Chart(radar, {
+      type: 'radar',
+      data: { labels, datasets: [{ label: 'Catalogue completed (%)', data: completion,
+        backgroundColor: 'rgba(205, 177, 125, .18)', borderColor: '#cdb17d',
+        pointBackgroundColor: '#e7d2a8', pointBorderColor: '#e7d2a8', borderWidth: 2 }] },
+      options: { ...commonOptions, scales: { r: {
+        min: 0, max: 100, ticks: { stepSize: 25, color: '#aaa39a', backdropColor: 'transparent' },
+        grid: { color: 'rgba(255,255,255,.12)' }, angleLines: { color: 'rgba(255,255,255,.12)' },
+        pointLabels: { color: '#ded9d0', font: { size: 11 } }
+      } } }
+    });
+  }
+  const bars = document.getElementById('directionBars');
+  if (bars && window.Chart) {
+    new Chart(bars, {
+      type: 'bar',
+      data: { labels, datasets: [{ label: 'Albums explored', data: counts,
+        backgroundColor: 'rgba(205, 177, 125, .78)', borderRadius: 6, maxBarThickness: 34 }] },
+      options: { ...commonOptions, indexAxis: 'y', scales: {
+        x: { beginAtZero: true, ticks: { color: '#aaa39a', precision: 0 }, grid: { color: 'rgba(255,255,255,.09)' } },
+        y: { ticks: { color: '#ded9d0' }, grid: { display: false } }
+      } }
+    });
+  }
+})();
+</script>
+{% endblock %}

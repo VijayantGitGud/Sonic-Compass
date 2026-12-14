@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="message-page">
+  <p class="eyebrow">NOT SO FAST</p><h1>{{ heading }}</h1><p>{{ message }}</p>
+  <a class="primary-button button-link" href="{{ url_for('home') }}">Return to compass →</a>
+</section>
+{% endblock %}
