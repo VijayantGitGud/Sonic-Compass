@@ -13,9 +13,42 @@ from flask_sqlalchemy import SQLAlchemy
 
 BASE_DIR = Path(__file__).resolve().parent
 app = Flask(__name__)
-app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "change-this-development-key")
-app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{BASE_DIR / 'sonic_compass.db'}"
+# Use Supabase PostgreSQL on Vercel and SQLite locally.
+IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
+if IS_VERCEL and not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL is missing from Vercel environment variables.")
+
+if IS_VERCEL and not os.environ.get("SECRET_KEY"):
+    raise RuntimeError("SECRET_KEY is missing from Vercel environment variables.")
+
+app.config["SECRET_KEY"] = os.environ.get(
+    "SECRET_KEY", "change-this-development-key"
+)
+
+if DATABASE_URL:
+    # Normalize Supabase connection strings for SQLAlchemy + psycopg 3.
+    if DATABASE_URL.startswith("postgres://"):
+        DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+    if DATABASE_URL.startswith("postgresql://"):
+        DATABASE_URL = DATABASE_URL.replace(
+            "postgresql://", "postgresql+psycopg://", 1
+        )
+
+    app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URL
+else:
+    app.config["SQLALCHEMY_DATABASE_URI"] = (
+        f"sqlite:///{BASE_DIR / 'sonic_compass.db'}"
+    )
+
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+    "pool_pre_ping": True,
+    "pool_recycle": 300,
+}
+
 db = SQLAlchemy(app)
 
 
@@ -773,10 +806,13 @@ def migrate_database():
         db.session.commit()
 
 
-with app.app_context():
-    db.create_all()
-    migrate_database()
-    seed_database()
+# Initialize and seed only during local development.
+# Production tables and data have already been migrated to Supabase.
+if not IS_VERCEL:
+    with app.app_context():
+        db.create_all()
+        migrate_database()
+        seed_database()
 
 
 if __name__ == "__main__":
