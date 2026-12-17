@@ -2,6 +2,8 @@
 
 A beginner-friendly full-stack Python music discovery website built with Flask, Jinja2, SQLite and SQLAlchemy.
 
+Link: https://soniccompass.vercel.app/
+
 ## 1. Requirements
 - Python 3.10+
 - pip
