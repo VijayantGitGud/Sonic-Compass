@@ -70,10 +70,10 @@
     <p class="panel-subtitle">Albums appear here when you mark them as explored. New entries are shown first.</p>
     {% if timeline %}
       <ol class="timeline-list">
-        {% for album in timeline %}
+        {% for entry in timeline %}
         <li class="timeline-item">
-          <time class="timeline-date" datetime="{{ album.explored_at.isoformat() }}">{{ album.explored_at.strftime('%d %b %Y') }}<br>{{ album.explored_at.strftime('%I:%M %p') }}</time>
-          <div><strong>{{ album.title }}</strong><span>{{ album.artist }} · {{ album.genre.direction }} / {{ album.genre.name }}</span></div>
+          <time class="timeline-date" datetime="{{ entry.explored_at.isoformat() }}">{{ entry.explored_at.strftime('%d %b %Y') }}<br>{{ entry.explored_at.strftime('%I:%M %p') }}</time>
+          <div><strong>{{ entry.album.title }}</strong><span>{{ entry.album.artist }} · {{ entry.album.genre.direction }} / {{ entry.album.genre.name }}</span></div>
         </li>
         {% endfor %}
       </ol>
