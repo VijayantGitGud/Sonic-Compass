@@ -141,7 +141,12 @@ def init_accounts(app, db):
         return response.status_code, result if isinstance(result, dict) else {}
 
     def callback_url():
-        site = (os.environ.get("SITE_URL") or request.url_root).rstrip("/")
+        # Each Vercel preview has its own hostname. Send confirmation/recovery
+        # links back to the same preview; production always uses the canonical SITE_URL.
+        if os.environ.get("VERCEL_ENV") == "preview" and os.environ.get("VERCEL_URL"):
+            site = "https://" + os.environ["VERCEL_URL"].strip("/")
+        else:
+            site = (os.environ.get("SITE_URL") or request.url_root).rstrip("/")
         return site + url_for("accounts.auth_callback")
 
     def establish_session(token_data):
