@@ -1,9 +1,12 @@
 """Supabase Auth integration and per-user progress models for Sonic Compass."""
 import os
 import uuid
+import base64
+import hashlib
 from datetime import datetime, timedelta
 
 import requests
+from cryptography.fernet import Fernet, InvalidToken
 from flask import Blueprint, current_app, flash, g, jsonify, redirect, render_template, request, session, url_for
 from flask_login import LoginManager, UserMixin, current_user, login_required, login_user, logout_user
 from flask_wtf.csrf import CSRFProtect, generate_csrf
@@ -95,6 +98,20 @@ def init_accounts(app, db):
     def now_utc_naive():
         return datetime.utcnow()
 
+    def token_cipher():
+        # Derive an encryption key from the server-only Flask secret.
+        # Changing SECRET_KEY invalidates stored sessions, so users must sign in again.
+        key_material = hashlib.sha256(
+            app.config["SECRET_KEY"].encode("utf-8")
+        ).digest()
+        return Fernet(base64.urlsafe_b64encode(key_material))
+
+    def encrypt_token(value):
+        return token_cipher().encrypt(value.encode("utf-8")).decode("ascii")
+
+    def decrypt_token(value):
+        return token_cipher().decrypt(value.encode("ascii")).decode("utf-8")
+
     def auth_request(method, endpoint, payload=None, params=None, access_token=None):
         """Call Supabase Auth without logging credentials or token values."""
         if not supabase_url or not supabase_key:
@@ -162,8 +179,8 @@ def init_accounts(app, db):
         auth_session = AuthSession(
             id=str(uuid.uuid4()),
             user_id=user_id,
-            access_token=access_token,
-            refresh_token=refresh_token,
+            access_token=encrypt_token(access_token),
+            refresh_token=encrypt_token(refresh_token),
             access_expires_at=now + timedelta(seconds=expires_in),
             expires_at=now + timedelta(days=30),
         )
@@ -204,11 +221,20 @@ def init_accounts(app, db):
             return
 
         if auth_session.access_expires_at <= now_utc_naive() + timedelta(seconds=90):
+            try:
+                refresh_token = decrypt_token(auth_session.refresh_token)
+            except (InvalidToken, ValueError, UnicodeDecodeError):
+                db.session.delete(auth_session)
+                db.session.commit()
+                logout_user()
+                session.clear()
+                return
+
             status, token_data = auth_request(
                 "POST",
                 "token",
                 params={"grant_type": "refresh_token"},
-                payload={"refresh_token": auth_session.refresh_token},
+                payload={"refresh_token": refresh_token},
             )
             if (
                 status == 200
@@ -220,12 +246,12 @@ def init_accounts(app, db):
                     expires_in = max(60, int(token_data.get("expires_in") or 3600))
                 except (TypeError, ValueError):
                     expires_in = 3600
-                auth_session.access_token = token_data["access_token"]
-                auth_session.refresh_token = token_data["refresh_token"]
+                auth_session.access_token = encrypt_token(token_data["access_token"])
+                auth_session.refresh_token = encrypt_token(token_data["refresh_token"])
                 auth_session.access_expires_at = now + timedelta(seconds=expires_in)
                 auth_session.expires_at = now + timedelta(days=30)
                 db.session.commit()
-            elif status < 500:
+            elif status in (400, 401, 403):
                 db.session.delete(auth_session)
                 db.session.commit()
                 logout_user()
@@ -353,7 +379,11 @@ def init_accounts(app, db):
     def logout():
         auth_session = getattr(g, "supabase_session", None)
         if auth_session is not None:
-            auth_request("POST", "logout", access_token=auth_session.access_token)
+            try:
+                access_token = decrypt_token(auth_session.access_token)
+                auth_request("POST", "logout", access_token=access_token)
+            except (InvalidToken, ValueError, UnicodeDecodeError):
+                current_app.logger.warning("Stored auth session could not be decrypted during logout.")
             db.session.delete(auth_session)
             db.session.commit()
         logout_user()
@@ -413,7 +443,7 @@ def init_accounts(app, db):
                 "PUT",
                 "user",
                 payload={"password": password},
-                access_token=auth_session.access_token,
+                access_token=decrypt_token(auth_session.access_token),
             )
             if status != 200:
                 flash("Your password could not be updated. Please try again.", "error")
