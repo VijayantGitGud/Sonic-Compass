@@ -153,7 +153,7 @@ def init_accounts(app, db):
             username = (request.form.get("username") or "").strip().lower()
             password = request.form.get("password") or ""
             user = AppUser.query.filter_by(username=username).first() if username else None
-            if user is None or not check_password_hash(user.password_hash, password):
+            if user is None or user.password_hash == "!" or not check_password_hash(user.password_hash, password):
                 flash("That username and password combination was not accepted.", "error")
                 return render_template("login.html")
 
