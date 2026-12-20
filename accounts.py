@@ -386,7 +386,12 @@ def init_accounts(app, db):
         if auth_session is not None:
             try:
                 access_token = decrypt_token(auth_session.access_token)
-                auth_request("POST", "logout", access_token=access_token)
+                auth_request(
+                    "POST",
+                    "logout",
+                    params={"scope": "local"},
+                    access_token=access_token,
+                )
             except (InvalidToken, ValueError, UnicodeDecodeError):
                 current_app.logger.warning("Stored auth session could not be decrypted during logout.")
             db.session.delete(auth_session)
