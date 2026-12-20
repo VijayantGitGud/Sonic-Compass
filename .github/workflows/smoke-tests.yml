@@ -1,0 +1,33 @@
+name: Sonic Compass checks
+
+on:
+  push:
+    branches:
+      - main
+      - feature/multi-user-accounts
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  smoke-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Compile application
+        run: python -m compileall -q app.py accounts.py
+
+      - name: Run account and application smoke tests
+        run: python tests/smoke_test.py

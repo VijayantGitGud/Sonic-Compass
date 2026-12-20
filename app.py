@@ -7,6 +7,9 @@ import threading
 import time
 from datetime import datetime, timezone
 
+from flask_login import current_user
+from accounts import init_accounts
+
 import requests
 from flask import Flask, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_sqlalchemy import SQLAlchemy
@@ -93,6 +96,10 @@ class Album(db.Model):
     genre_id = db.Column(db.Integer, db.ForeignKey("genre.id"), nullable=False)
     # Nullable so albums explored before this feature are not assigned a false date.
     explored_at = db.Column(db.DateTime, nullable=True)
+
+
+# Supabase Auth identities, account-specific progress and server-side sessions.
+AppUser, UserAlbumProgress, AuthSession, login_required = init_accounts(app, db)
 
 
 def slugify(value):
@@ -279,26 +286,41 @@ def seed_database():
     db.session.commit()
 
 
-def album_is_unlocked(album):
-    """An album is unlocked if it is first, or its immediate predecessor is explored."""
+def get_user_progress_map(user_id):
+    """Return this account's explored album records, keyed by album ID."""
+    rows = UserAlbumProgress.query.filter_by(
+        user_id=str(user_id), explored=True
+    ).all()
+    return {row.album_id: row for row in rows}
+
+
+def album_is_unlocked(album, user_id, progress_map=None):
+    """Unlock an album only when this user explored its immediate predecessor."""
     if album.position == 1:
         return True
+    if progress_map is None:
+        progress_map = get_user_progress_map(user_id)
     previous = Album.query.filter_by(
         genre_id=album.genre_id,
         position=album.position - 1
     ).first()
-    return previous is not None and previous.explored
+    return previous is not None and previous.id in progress_map
 
 
-def genre_progress(genre):
+def genre_progress(genre, progress_map):
     total = len(genre.albums)
-    explored = sum(1 for album in genre.albums if album.explored)
-    return {"total": total, "explored": explored,
-            "percentage": round((explored / total) * 100) if total else 0}
+    explored = sum(1 for album in genre.albums if album.id in progress_map)
+    return {
+        "total": total,
+        "explored": explored,
+        "percentage": round((explored / total) * 100) if total else 0,
+    }
 
 
 @app.route("/")
+@login_required
 def home():
+    progress_map = get_user_progress_map(current_user.id)
     genres = Genre.query.order_by(Genre.id).all()
     genre_by_direction = {genre.direction: genre for genre in genres}
     compass = []
@@ -308,103 +330,144 @@ def home():
             "code": direction,
             "label": DIRECTION_LABELS[direction],
             "genre": genre,
-            "progress": genre_progress(genre) if genre else None,
+            "progress": genre_progress(genre, progress_map) if genre else None,
         })
-    # Small live summary makes the Listening Profile a first-class part of the
-    # landing page without requiring a separate analytics query or dashboard app.
+
     all_albums = Album.query.all()
     total_albums = len(all_albums)
-    total_explored = sum(1 for album in all_albums if album.explored)
+    total_explored = len(progress_map)
     direction_counts = {code: {"total": 0, "explored": 0} for code in DIRECTION_ORDER}
     for album in all_albums:
         code = album.genre.direction
         direction_counts[code]["total"] += 1
-        if album.explored:
+        if album.id in progress_map:
             direction_counts[code]["explored"] += 1
 
     ranked_directions = []
     for code, counts in direction_counts.items():
         if counts["total"]:
-            count_share = (counts["explored"] / total_explored * 100) if total_explored else 0
+            count_share = (
+                counts["explored"] / total_explored * 100
+                if total_explored else 0
+            )
             completion = counts["explored"] / counts["total"] * 100
             ranked_directions.append((
-                (count_share + completion) / 2, code, counts["explored"], counts["total"]
+                (count_share + completion) / 2,
+                code,
+                counts["explored"],
+                counts["total"],
             ))
     ranked_directions.sort(reverse=True)
-    leading_direction = ranked_directions[0] if total_explored and ranked_directions else None
+    leading_direction = (
+        ranked_directions[0] if total_explored and ranked_directions else None
+    )
 
     return render_template(
-        "index.html", compass=compass, genres=genres,
-        total_explored=total_explored, total_albums=total_albums,
+        "index.html",
+        compass=compass,
+        genres=genres,
+        total_explored=total_explored,
+        total_albums=total_albums,
         home_completion=round(total_explored / total_albums * 100) if total_albums else 0,
         leading_direction=leading_direction,
-        leading_direction_label=DIRECTION_LABELS.get(leading_direction[1]) if leading_direction else None,
+        leading_direction_label=(
+            DIRECTION_LABELS.get(leading_direction[1]) if leading_direction else None
+        ),
     )
 
 
 @app.route("/genre/<slug>")
+@login_required
 def genre_page(slug):
+    progress_map = get_user_progress_map(current_user.id)
     genre = Genre.query.filter_by(slug=slug).first_or_404()
     cards = []
     for album in genre.albums:
         cards.append({
             "album": album,
-            "unlocked": album_is_unlocked(album),
+            "unlocked": album_is_unlocked(album, current_user.id, progress_map),
+            "explored": album.id in progress_map,
         })
     return render_template(
-        "genre.html", genre=genre, cards=cards,
-        progress=genre_progress(genre)
+        "genre.html",
+        genre=genre,
+        cards=cards,
+        progress=genre_progress(genre, progress_map),
     )
 
 
 @app.route("/album/<int:album_id>")
+@login_required
 def album_page(album_id):
     album = Album.query.get_or_404(album_id)
-    if not album_is_unlocked(album):
+    progress_map = get_user_progress_map(current_user.id)
+    if not album_is_unlocked(album, current_user.id, progress_map):
         abort(403)
     next_album = Album.query.filter_by(
         genre_id=album.genre_id, position=album.position + 1
     ).first()
     return render_template(
-        "album.html", album=album, next_album=next_album,
-        already_explored=album.explored
+        "album.html",
+        album=album,
+        next_album=next_album,
+        already_explored=album.id in progress_map,
     )
 
 
 @app.post("/album/<int:album_id>/explore")
+@login_required
 def mark_explored(album_id):
     album = Album.query.get_or_404(album_id)
-    if not album_is_unlocked(album):
+    progress_map = get_user_progress_map(current_user.id)
+    if not album_is_unlocked(album, current_user.id, progress_map):
         abort(403)
 
-    if not album.explored:
-        album.explored = True
-        album.explored_at = datetime.now(timezone.utc).replace(tzinfo=None)
-    db.session.commit()
-    flash(f'"{album.title}" marked as explored. The next album is now unlocked!')
+    progress = UserAlbumProgress.query.filter_by(
+        user_id=str(current_user.id), album_id=album.id
+    ).first()
+    if progress is None:
+        progress = UserAlbumProgress(
+            user_id=str(current_user.id),
+            album_id=album.id,
+            explored=True,
+            explored_at=datetime.now(timezone.utc).replace(tzinfo=None),
+        )
+        db.session.add(progress)
+        db.session.commit()
+        flash(f'"{album.title}" marked as explored. The next album is now unlocked!', "success")
+    elif not progress.explored:
+        progress.explored = True
+        progress.explored_at = datetime.now(timezone.utc).replace(tzinfo=None)
+        db.session.commit()
+        flash(f'"{album.title}" marked as explored. The next album is now unlocked!', "success")
+    else:
+        flash(f'"{album.title}" is already in your explored collection.', "info")
+
     return redirect(url_for("genre_page", slug=album.genre.slug))
 
 
 @app.route("/analytics")
+@login_required
 def analytics():
-    """Build the Listening Profile from the same album progress records."""
+    """Build the Listening Profile only from the signed-in account's progress."""
     genres = Genre.query.order_by(Genre.id).all()
     all_albums = Album.query.join(Genre).all()
+    progress_map = get_user_progress_map(current_user.id)
+    explored_ids = set(progress_map)
     total_albums = len(all_albums)
-    explored_albums = [album for album in all_albums if album.explored]
-    total_explored = len(explored_albums)
+    total_explored = len(explored_ids)
 
     direction_data = []
     for code in DIRECTION_ORDER:
         direction_genres = [genre for genre in genres if genre.direction == code]
-        direction_albums = [album for album in all_albums if album.genre.direction == code]
+        direction_albums = [
+            album for album in all_albums if album.genre.direction == code
+        ]
         total = len(direction_albums)
-        explored = sum(1 for album in direction_albums if album.explored)
-        count_share = (explored / total_explored * 100) if total_explored else 0
-        completion = (explored / total * 100) if total else 0
-        # Equal weighting keeps both listening volume and catalogue completion
-        # in the identity calculation instead of rewarding large catalogues alone.
-        combined_score = ((count_share + completion) / 2) if total else 0
+        explored = sum(1 for album in direction_albums if album.id in explored_ids)
+        count_share = explored / total_explored * 100 if total_explored else 0
+        completion = explored / total * 100 if total else 0
+        combined_score = (count_share + completion) / 2 if total else 0
         direction_data.append({
             "code": code,
             "label": DIRECTION_LABELS[code],
@@ -416,39 +479,58 @@ def analytics():
             "combined_score": round(combined_score, 1),
         })
 
-    ranked = sorted((item for item in direction_data if item["total"]),
-                    key=lambda item: item["combined_score"], reverse=True)
+    ranked = sorted(
+        (item for item in direction_data if item["total"]),
+        key=lambda item: item["combined_score"],
+        reverse=True,
+    )
     dominant = None
     if total_explored and ranked:
         dominant = ranked[0]
-        if len(ranked) > 1 and ranked[0]["combined_score"] - ranked[1]["combined_score"] < 5:
+        if (
+            len(ranked) > 1
+            and ranked[0]["combined_score"] - ranked[1]["combined_score"] < 5
+        ):
             identity_title = "A balanced listener"
-            identity_description = "Your exploration is spread across multiple musical directions, with no single path clearly ahead."
+            identity_description = (
+                "Your exploration is spread across multiple musical directions, "
+                "with no single path clearly ahead."
+            )
             dominant = None
         else:
             identity_title = f'{dominant["label"]} dominant listener'
             identity_description = (
-                f'Your {dominant["label"].lower()} path currently leads, balancing its share of your explored albums '
-                f'with how much of that direction’s catalogue you have completed.'
+                f'Your {dominant["label"].lower()} path currently leads, balancing '
+                "its share of your explored albums with how much of that "
+                "direction’s catalogue you have completed."
             )
     elif total_explored:
         identity_title = "A curious listener"
         identity_description = "Your listening profile is taking shape."
     else:
         identity_title = "Your musical map is waiting"
-        identity_description = "Explore your first album to begin building your Listening Profile."
+        identity_description = (
+            "Explore your first album to begin building your Listening Profile."
+        )
 
-    timeline = (Album.query.filter(Album.explored.is_(True), Album.explored_at.isnot(None))
-                .join(Genre).order_by(Album.explored_at.desc(), Album.id.desc()).all())
-    dated_count = len(timeline)
-    legacy_explored_count = total_explored - dated_count
+    timeline = [
+        progress for progress in progress_map.values()
+        if progress.explored_at is not None
+    ]
+    timeline.sort(
+        key=lambda progress: (progress.explored_at, progress.album_id),
+        reverse=True,
+    )
+    legacy_explored_count = total_explored - len(timeline)
 
     return render_template(
         "analytics.html",
         direction_data=direction_data,
         total_albums=total_albums,
         total_explored=total_explored,
-        overall_completion=round(total_explored / total_albums * 100, 1) if total_albums else 0,
+        overall_completion=(
+            round(total_explored / total_albums * 100, 1) if total_albums else 0
+        ),
         identity_title=identity_title,
         identity_description=identity_description,
         dominant=dominant,
@@ -757,6 +839,7 @@ def search_musicbrainz_coverartarchive(album):
 
 
 @app.get("/api/cover/<int:album_id>")
+@login_required
 def album_cover(album_id):
     album = Album.query.get_or_404(album_id)
     force_refresh = request.args.get("refresh") == "1"
@@ -806,9 +889,12 @@ def migrate_database():
         db.session.commit()
 
 
-# Initialize and seed only during local development.
-# Production tables and data have already been migrated to Supabase.
-if not IS_VERCEL:
+# Initialize and seed only the local SQLite database.
+# Even if DATABASE_URL is exported on a developer machine, never seed Supabase
+# or another PostgreSQL database during application startup.
+IS_SQLITE_DATABASE = app.config["SQLALCHEMY_DATABASE_URI"].startswith("sqlite:")
+
+if IS_SQLITE_DATABASE:
     with app.app_context():
         db.create_all()
         migrate_database()

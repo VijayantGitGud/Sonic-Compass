@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Create your account — Sonic Compass{% endblock %}
+{% block content %}
+<section class="auth-page"><div class="auth-card">
+  <p class="eyebrow">START YOUR JOURNEY</p><h1>Make the map <em>yours.</em></h1>
+  <p class="auth-copy">Create an account to get your own album progress, unlocked paths and Listening Profile. No email address required.</p>
+  <form class="auth-form" method="post" action="{{ url_for('accounts.signup') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="auth-field"><label for="username">Username</label><input id="username" name="username" type="text" autocomplete="username" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]+" value="{{ request.form.get('username', '') }}" placeholder="e.g. musiclover_24"></div>
+    <div class="auth-field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128"></div>
+    <div class="auth-field"><label for="confirm_password">Confirm password</label><input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" required minlength="10" maxlength="128"></div>
+    <button class="auth-submit" type="submit">CREATE MY ACCOUNT <span aria-hidden="true">→</span></button>
+  </form>
+  <div class="auth-links"><span>Already have an account?</span><a href="{{ url_for('accounts.login') }}">Sign in</a></div>
+  <p class="auth-note">Use a password you haven't used elsewhere. Sonic Compass does not collect your email address.</p>
+</div></section>
+{% endblock %}

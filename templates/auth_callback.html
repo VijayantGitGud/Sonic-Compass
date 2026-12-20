@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Confirming your account — Sonic Compass{% endblock %}
+{% block content %}
+<section class="auth-page"><div class="auth-card">
+  <p class="eyebrow">ONE MOMENT</p><h1>Preparing your <em>compass.</em></h1>
+  <p class="auth-status" id="callback-status" role="status" aria-live="polite">Verifying your secure sign-in link…</p>
+  <p class="auth-note">Keep this page open while we finish connecting your account.</p>
+</div></section>
+<script>
+(async () => {
+  const status = document.getElementById("callback-status");
+  const fragment = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const accessToken = fragment.get("access_token");
+  const refreshToken = fragment.get("refresh_token");
+  const type = fragment.get("type") || new URLSearchParams(window.location.search).get("flow") || "";
+  const errorText = fragment.get("error_description") || fragment.get("error");
+  if (errorText) {
+    status.textContent = "That confirmation link could not be completed. It may have expired or already been used. Please sign in or request a new link.";
+    return;
+  }
+  if (!accessToken || !refreshToken) {
+    status.textContent = "No sign-in session was found in this link. Return to sign in and request a fresh confirmation or recovery email.";
+    return;
+  }
+  try {
+    const response = await fetch("{{ url_for('accounts.complete_auth') }}", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": {{ callback_csrf_token|tojson }}
+      },
+      body: JSON.stringify({ access_token: accessToken, refresh_token: refreshToken, type })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.message || "The sign-in link could not be verified.");
+    window.location.replace(result.redirect_url || "/");
+  } catch (error) {
+    status.textContent = error.message || "Something went wrong while verifying your link. Please request a new one.";
+  }
+})();
+</script>
+{% endblock %}
