@@ -1,6 +1,8 @@
 """Username/password accounts and per-user progress for Sonic Compass."""
+import os
 import re
 import uuid
+from sqlalchemy import text
 from datetime import timedelta
 
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
@@ -13,7 +15,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 def init_accounts(app, db):
     """Register local username/password authentication and account models."""
-    is_vercel = bool(__import__("os").environ.get("VERCEL") or __import__("os").environ.get("VERCEL_ENV"))
+    is_vercel = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
     app.config.update(
         SESSION_COOKIE_NAME="sonic_compass_session",
         SESSION_COOKIE_HTTPONLY=True,
@@ -105,6 +107,9 @@ def init_accounts(app, db):
                 flash("Your passwords do not match.", "error")
                 return render_template("signup.html")
 
+            # The first real account inherits the original single-user explored
+            # albums, so the owner's existing listening history is not lost.
+            first_real_account = AppUser.query.filter(AppUser.password_hash != "!").count() == 0
             user = AppUser(
                 id=str(uuid.uuid4()),
                 username=username,
@@ -113,6 +118,18 @@ def init_accounts(app, db):
             )
             db.session.add(user)
             try:
+                db.session.flush()
+                if first_real_account:
+                    legacy_rows = db.session.execute(
+                        text("SELECT id, explored_at FROM album WHERE explored = TRUE")
+                    ).all()
+                    for row in legacy_rows:
+                        db.session.add(UserAlbumProgress(
+                            user_id=user.id,
+                            album_id=row.id,
+                            explored=True,
+                            explored_at=row.explored_at,
+                        ))
                 db.session.commit()
             except Exception:
                 db.session.rollback()
