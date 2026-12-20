@@ -17,12 +17,12 @@
   <div class="album-grid">
     {% for card in cards %}
       {% set album = card.album %}
-      <article class="album-card {% if not card.unlocked %}locked{% elif album.explored %}explored{% else %}available{% endif %}">
+      <article class="album-card {% if not card.unlocked %}locked{% elif card.explored %}explored{% else %}available{% endif %}">
         {% if card.unlocked %}
           <a class="cover-link" href="{{ url_for('album_page', album_id=album.id) }}">
             <div class="cover-wrap">
               <img class="album-cover" data-cover-id="{{ album.id }}" alt="Cover art for {{ album.title }}" loading="lazy">
-              {% if album.explored %}<span class="cover-stamp">✓ EXPLORED</span>{% else %}<span class="cover-stamp available-stamp">UNLOCKED</span>{% endif %}
+              {% if card.explored %}<span class="cover-stamp">✓ EXPLORED</span>{% else %}<span class="cover-stamp available-stamp">UNLOCKED</span>{% endif %}
             </div>
           </a>
         {% else %}
