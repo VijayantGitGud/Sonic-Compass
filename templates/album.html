@@ -15,6 +15,7 @@
       <div class="status-pill">✓ YOU'VE EXPLORED THIS ALBUM</div>
     {% else %}
       <form method="POST" action="{{ url_for('mark_explored', album_id=album.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button class="primary-button" type="submit">Mark as explored <span>→</span></button>
       </form>
     {% endif %}
