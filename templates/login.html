@@ -6,10 +6,10 @@
   <p class="auth-copy">Sign in to continue your own musical journey. Your explored albums and Listening Profile are saved to your account.</p>
   <form class="auth-form" method="post" action="{{ url_for('accounts.login') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <div class="auth-field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="320" value="{{ request.form.get('email', '') }}"></div>
+    <div class="auth-field"><label for="username">Username</label><input id="username" name="username" type="text" autocomplete="username" required maxlength="24" value="{{ request.form.get('username', '') }}"></div>
     <div class="auth-field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
     <button class="auth-submit" type="submit">SIGN IN <span aria-hidden="true">→</span></button>
   </form>
-  <div class="auth-links"><a href="{{ url_for('accounts.forgot_password') }}">Forgot password?</a><a href="{{ url_for('accounts.signup') }}">Create an account</a></div>
+  <div class="auth-links"><a href="{{ url_for('accounts.signup') }}">Create an account</a></div>
 </div></section>
 {% endblock %}
