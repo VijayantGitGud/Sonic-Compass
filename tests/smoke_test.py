@@ -1,7 +1,12 @@
 """Offline smoke tests for Sonic Compass account isolation."""
 import os
+import sys
 import unittest
 import uuid
+from pathlib import Path
+
+# Make the repository root importable when this file is run directly by CI.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 # Ensure CI always exercises the local SQLite path.
 os.environ.pop("VERCEL", None)
