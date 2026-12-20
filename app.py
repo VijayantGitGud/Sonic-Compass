@@ -889,9 +889,12 @@ def migrate_database():
         db.session.commit()
 
 
-# Initialize and seed only during local development.
-# Production tables and data have already been migrated to Supabase.
-if not IS_VERCEL:
+# Initialize and seed only the local SQLite database.
+# Even if DATABASE_URL is exported on a developer machine, never seed Supabase
+# or another PostgreSQL database during application startup.
+IS_SQLITE_DATABASE = app.config["SQLALCHEMY_DATABASE_URI"].startswith("sqlite:")
+
+if IS_SQLITE_DATABASE:
     with app.app_context():
         db.create_all()
         migrate_database()
